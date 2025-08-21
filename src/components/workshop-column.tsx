@@ -29,12 +29,18 @@ export function WorkshopColumn({ column, mechanics, teams, provided, isDropDisab
     }
   };
 
+  const hasCarInfo = column.carInfo && column.carInfo.trim() !== '';
+
   return (
     <div ref={provided.innerRef} {...provided.droppableProps} className={cn("h-full", isAvailableList ? "" : "w-full flex-shrink-0")}>
-      <Card className={cn("flex flex-col h-full", isAvailableList ? 'border-0 shadow-none bg-transparent' : 'bg-muted/50')}>
+      <Card className={cn(
+          "flex flex-col h-full", 
+          isAvailableList ? 'border-0 shadow-none bg-transparent' : 'bg-muted/50',
+          hasCarInfo && 'bg-destructive/20'
+        )}>
         <CardHeader className={cn(isAvailableList ? 'px-4 pt-4 pb-2' : 'p-4', 'text-center')}>
           <CardTitle className="text-base font-semibold">{title}</CardTitle>
-          {!isAvailableList && !isDropDisabled && (
+          {!isAvailableList && (
             <Input
               placeholder="Bilinfo..."
               value={column.carInfo || ''}
