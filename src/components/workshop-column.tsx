@@ -24,6 +24,7 @@ export function WorkshopColumn({ column, mechanics, teams, provided, isDropDisab
   const isAvailableList = column.id === 'available';
   
   const titleParts = column.title.split('\n');
+  const hasMultipleParts = titleParts.length > 1;
 
   const handleCarInfoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (onCarInfoChange) {
@@ -48,12 +49,14 @@ export function WorkshopColumn({ column, mechanics, teams, provided, isDropDisab
         )}>
         <CardHeader className={cn('p-1 text-center border-b', 'flex-shrink-0')}>
           <CardTitle className="text-xs font-bold whitespace-pre-wrap">
-            {titleParts.map((part, index) => (
-              <React.Fragment key={index}>
-                {part}
-                {index < titleParts.length - 1 && <br />}
-              </React.Fragment>
-            ))}
+              {hasMultipleParts ? (
+                  <div className="flex flex-col items-center">
+                    <span className="text-[10px] leading-tight">{titleParts[0]}</span>
+                    <span className="text-base font-bold leading-tight">{titleParts[1]}</span>
+                  </div>
+              ) : (
+                <span className="text-base font-bold">{column.title}</span>
+              )}
           </CardTitle>
           {!isAvailableList && (
             <Input
