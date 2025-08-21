@@ -387,7 +387,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
           <div className="flex-grow p-6 overflow-auto">
             <Card className="bg-card/70">
               <CardHeader>
-                <CardTitle>Verksted</CardTitle>
+                <CardTitle>ADR Hall</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-5 md:grid-cols-10 gap-4">
                 {trackIds.map(colId => {
