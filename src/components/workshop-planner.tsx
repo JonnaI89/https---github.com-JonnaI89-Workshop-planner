@@ -39,8 +39,8 @@ import {
 
 
 const allTrackIds = [
-    'track-1', 'track-2', 'track-3', 'track-4', 'track-5', 'track-6', 'track-7', 'track-8', 'track-9', 'track-11', 'track-12', 'track-13', 'track-14', 'track-15', 'track-16', 'track-17', 'track-18', 'track-19',
-    'nybil',
+    'track-1', 'track-2', 'track-3', 'track-4', 'track-5', 'track-6', 'track-7', 'track-8', 'track-9',
+    'nybil', 'track-11', 'track-12', 'track-13', 'track-14', 'track-15', 'track-16', 'track-17', 'track-18', 'track-19',
 ];
 
 type WorkshopPlannerProps = {
@@ -387,6 +387,25 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
   }
 
   const availableMechanics = data.columns['available'].mechanicIds.map(id => data.mechanics[id]).filter(Boolean);
+  
+  const topRowTracks = ['track-1', 'track-2', 'track-3', 'track-4', 'track-5', 'track-6', 'track-7', 'track-8', 'track-9', 'nybil'];
+  const bottomRowTracks = ['track-11', 'track-12', 'track-13', 'track-14', 'track-15', 'track-16', 'track-17', 'track-18', 'track-19', 'placeholder-1'];
+
+
+  const trackTitles: Record<string, string> = {
+    'track-1': 'ADR\n1',
+    'track-2': 'GRAV\n2',
+    'track-3': 'GRAV\n3',
+    'track-9': 'BUSS\n9',
+    'track-11': 'ADR\n11',
+    'track-14': 'VASKEHALL\n14',
+    'track-15': 'KRAN\n15',
+    'track-16': 'KRAN\n16',
+    'track-17': 'KRAN\n17',
+    'track-18': 'KRAN\n18',
+    'track-19': 'KRAN\n19',
+  };
+
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>
@@ -521,31 +540,9 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
         )}
        
         <main className="flex-1 flex flex-col overflow-auto p-4">
-             <div className="grid grid-cols-10 grid-rows-[auto_1fr] gap-px bg-border border border-border flex-grow">
-                {/* Top Row */}
-                {renderTrack('track-1', 'ADR\n1')}
-                {renderTrack('track-2', 'GRAV\n2')}
-                {renderTrack('track-3', 'GRAV\n3')}
-                {renderTrack('track-4', '4')}
-                {renderTrack('track-5', '5')}
-                {renderTrack('track-6', '6')}
-                {renderTrack('track-7', '7')}
-                {renderTrack('track-8', '8')}
-                {renderTrack('track-9', 'BUSS\n9')}
-                {renderTrack('nybil', 'NYBIL')}
-            </div>
-            <div className="mt-px grid grid-cols-10 grid-rows-[auto_1fr] gap-px bg-border border border-border flex-grow">
-                {/* Bottom Row */}
-                {renderTrack('track-11', 'ADR\n11')}
-                {renderTrack('track-12', '12')}
-                {renderTrack('track-13', '13')}
-                {renderTrack('track-14', 'VASKEHALL\n14')}
-                {renderTrack('track-15', 'KRAN\n15')}
-                {renderTrack('track-16', 'KRAN\n16')}
-                {renderTrack('track-17', 'KRAN\n17')}
-                {renderTrack('track-18', 'KRAN\n18')}
-                {renderTrack('track-19', 'KRAN\n19')}
-                <div className="bg-background"></div>
+            <div className="grid grid-cols-10 grid-rows-2 gap-px bg-border border border-border flex-grow">
+                 {topRowTracks.map(trackId => renderTrack(trackId, trackTitles[trackId]))}
+                 {bottomRowTracks.map(trackId => trackId === 'placeholder-1' ? <div key={trackId} className='bg-background'></div> : renderTrack(trackId, trackTitles[trackId]))}
             </div>
         </main>
       </div>
