@@ -142,7 +142,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     toast({ title: "Mekaniker lagt til", description: `${name} er nå tilgjengelig.` });
   };
   
- const editMechanic = (mechanicId: string, name: string, teamId?: string) => {
+  const editMechanic = (mechanicId: string, name: string, teamId?: string) => {
     if (!data) return;
     
     const updatedMechanic: Mechanic = { ...data.mechanics[mechanicId], name };
@@ -164,6 +164,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     updateFirestore(newData);
     toast({ title: "Mekaniker oppdatert" });
   };
+
 
   const addTeam = (name: string) => {
     if (!data) return;
@@ -387,7 +388,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
           <div className="flex-grow p-6 overflow-auto">
             <Card className="bg-card/70">
               <CardHeader>
-                <CardTitle>ADR Hall</CardTitle>
+                <CardTitle>Verksted</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-5 md:grid-cols-10 gap-4">
                 {trackIds.map(colId => {
