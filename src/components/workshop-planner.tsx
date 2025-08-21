@@ -160,6 +160,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     };
     setData(newData);
     updateFirestore(newData);
+    setEditingMechanic(null);
     toast({ title: "Mekaniker oppdatert" });
   };
 
@@ -180,7 +181,9 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     delete newTeams[teamId];
     const newMechanics = {...data.mechanics};
     Object.values(newMechanics).forEach(m => {
-        if (m.teamId === teamId) delete m.teamId;
+        if (m.teamId === teamId) {
+            delete m.teamId;
+        }
     });
     const newData = {...data, teams: newTeams, mechanics: newMechanics };
     setData(newData);
@@ -205,12 +208,12 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     }
   };
 
-  const AddMechanicForm = () => {
+  const AddMechanicForm = ({onFinished}: {onFinished: () => void}) => {
     if (!data) return null;
     const [name, setName] = useState('');
     const [teamId, setTeamId] = useState<string | undefined>();
     return (
-      <form onSubmit={(e) => { e.preventDefault(); addMechanic(name, teamId); setName(''); setTeamId(undefined); }}>
+      <form onSubmit={(e) => { e.preventDefault(); addMechanic(name, teamId); onFinished(); }}>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="name" className="text-right">Navn</Label>
@@ -242,7 +245,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     const [teamId, setTeamId] = useState<string | undefined>(mechanic.teamId);
 
     return (
-      <form onSubmit={(e) => { e.preventDefault(); editMechanic(mechanic.id, name, teamId); setEditingMechanic(null); }}>
+      <form onSubmit={(e) => { e.preventDefault(); editMechanic(mechanic.id, name, teamId); }}>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="edit-name" className="text-right">Navn</Label>
@@ -250,7 +253,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="edit-team" className="text-right">Team</Label>
-             <Select onValueChange={setTeamId} value={teamId}>
+             <Select onValueChange={setTeamId} value={teamId} defaultValue={mechanic.teamId || 'no-team'}>
                 <SelectTrigger className="col-span-3">
                     <SelectValue placeholder="Velg et team" />
                 </SelectTrigger>
@@ -268,10 +271,10 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     );
   };
   
-  const AddTeamForm = () => {
+  const AddTeamForm = ({onFinished}: {onFinished: () => void}) => {
     const [name, setName] = useState('');
     return (
-      <form onSubmit={(e) => { e.preventDefault(); addTeam(name); setName(''); }}>
+      <form onSubmit={(e) => { e.preventDefault(); addTeam(name); onFinished(); }}>
          <div className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="team-name" className="text-right">Teamnavn</Label>
@@ -283,14 +286,19 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     )
   };
 
-  const renderTrack = (colId: string) => {
+  const renderTrack = (colId: string, customTitle?: string) => {
     if (!data) return null;
-    const column = data.columns[colId];
+    let column = data.columns[colId];
     if (!column) return null;
+
+    if (customTitle) {
+      column = { ...column, title: customTitle };
+    }
+    
     return (
       <Droppable droppableId={colId} key={colId} isDropDisabled={!isAdmin} >
         {(provided, snapshot) => (
-          <div className={`transition-colors duration-200 rounded-lg ${snapshot.isDraggingOver ? 'bg-accent/30' : ''}`}>
+          <div className={`transition-colors duration-200 rounded-lg h-full ${snapshot.isDraggingOver ? 'bg-accent/30' : ''}`}>
             <WorkshopColumn
               column={column}
               mechanics={column.mechanicIds.map(id => data.mechanics[id])}
@@ -312,7 +320,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
   const availableMechanics = data.columns['available'].mechanicIds.map(id => data.mechanics[id]);
 
   return (
-    <DragDropContext onDragEnd={onDragEnd} >
+    <DragDropContext onDragEnd={onDragEnd}>
       <div className="flex h-screen bg-background font-sans">
         {isAdmin && (
             <aside className="w-[380px] flex-shrink-0 bg-card border-r flex flex-col">
@@ -341,20 +349,18 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                                                     provided={provided}
                                                 />
                                             </div>
-                                            <Dialog onOpenChange={(open) => !open && setEditingMechanic(null)}>
+                                            <Dialog open={editingMechanic?.id === mechanic.id} onOpenChange={(open) => !open && setEditingMechanic(null)}>
                                                 <DialogTrigger asChild>
                                                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setEditingMechanic(mechanic)}>
                                                         <Pencil size={14} />
                                                     </Button>
                                                 </DialogTrigger>
-                                                {editingMechanic && editingMechanic.id === mechanic.id && (
                                                 <DialogContent>
                                                     <DialogHeader>
                                                         <DialogTitle>Rediger Mekaniker</DialogTitle>
                                                     </DialogHeader>
-                                                    <EditMechanicForm mechanic={editingMechanic} />
+                                                    {editingMechanic && <EditMechanicForm mechanic={editingMechanic} />}
                                                 </DialogContent>
-                                                )}
                                             </Dialog>
                                           </div>
                                       )}
@@ -377,7 +383,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                         <CardContent>
                             <Dialog>
                                 <DialogTrigger asChild><Button className='w-full' variant='outline'><PlusCircle size={16} className="mr-2"/>Legg til mekaniker</Button></DialogTrigger>
-                                <DialogContent><DialogHeader><DialogTitle>Ny Mekaniker</DialogTitle></DialogHeader><AddMechanicForm /></DialogContent>
+                                <DialogContent><DialogHeader><DialogTitle>Ny Mekaniker</DialogTitle></DialogHeader><AddMechanicForm onFinished={() => document.querySelector('[data-radix-dialog-trigger]')?.parentElement?.querySelector('button[aria-label="Close"]')?.click()} /></DialogContent>
                             </Dialog>
                         </CardContent>
                     </Card>
@@ -396,7 +402,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                             ))}
                             <Dialog>
                                 <DialogTrigger asChild><Button className='w-full' variant='outline'><PlusCircle size={16} className="mr-2"/>Opprett team</Button></DialogTrigger>
-                                <DialogContent><DialogHeader><DialogTitle>Nytt Team</DialogTitle></DialogHeader><AddTeamForm /></DialogContent>
+                                <DialogContent><DialogHeader><DialogTitle>Nytt Team</DialogTitle></DialogHeader><AddTeamForm onFinished={() => document.querySelector('[data-radix-dialog-trigger]')?.parentElement?.querySelector('button[aria-label="Close"]')?.click()}/></DialogContent>
                             </Dialog>
                         </CardContent>
                     </Card>
@@ -404,39 +410,33 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
             </aside>
         )}
        
-        <main className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-grow p-6 overflow-auto">
-            <Card className="bg-card/70">
-              <CardHeader>
-                <CardTitle>Verksted</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-10 gap-4">
-                  {allTrackIds.slice(0, 10).map(id => renderTrack(id))}
-                </div>
-              </CardContent>
-            </Card>
-             <Card className="bg-card/70 mt-4">
-              <CardHeader>
-                <CardTitle>Nybil</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-10 gap-4">
-                    {renderTrack('nybil')}
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="bg-card/70 mt-4">
-                <CardHeader>
-                    <CardTitle>Øvrig</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-10 gap-4">
-                        {allTrackIds.slice(10).filter(id => id !== 'nybil').map(id => renderTrack(id))}
-                    </div>
-                </CardContent>
-            </Card>
-          </div>
+        <main className="flex-1 flex flex-col overflow-auto p-4">
+            <div className="grid grid-cols-10 grid-rows-2 gap-px bg-border border border-border flex-grow">
+                {/* Top Row */}
+                {renderTrack('track-1', 'ADR\n1')}
+                {renderTrack('track-2', 'GRAV\n2')}
+                {renderTrack('track-3', 'GRAV\n3')}
+                {renderTrack('track-4', '4')}
+                {renderTrack('track-5', '5')}
+                {renderTrack('track-6', '6')}
+                {renderTrack('track-7', '7')}
+                {renderTrack('track-8', '8')}
+                {renderTrack('track-9', '9')}
+                {renderTrack('nybil', 'NYBIL')}
+
+                {/* Bottom Row */}
+                {renderTrack('track-10', 'ADR\n10')}
+                {renderTrack('track-11', '11')}
+                {renderTrack('track-12', '12')}
+                {renderTrack('track-13', '13')}
+                {renderTrack('track-14', 'VASKEHALL\n14')}
+                {renderTrack('track-16', '16')}
+                {renderTrack('track-17', '17')}
+                {renderTrack('track-18', '18')}
+                {renderTrack('track-19', 'BUSS\n19')}
+                {/* Empty cell to fill the grid */}
+                <div className="bg-card"></div>
+            </div>
         </main>
       </div>
     </DragDropContext>
