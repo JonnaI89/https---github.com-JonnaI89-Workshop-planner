@@ -48,16 +48,18 @@ export function WorkshopColumn({ column, mechanics, teams, provided, isDropDisab
           hasCarInfo && 'bg-destructive/20'
         )}>
         <CardHeader className={cn('p-1 text-center border-b', 'flex-shrink-0')}>
-          <CardTitle className="text-xs font-bold whitespace-pre-wrap">
-              {hasMultipleParts ? (
-                  <div className="flex flex-col items-center">
-                    <span className="text-[10px] leading-tight">{titleParts[0]}</span>
-                    <span className="text-base font-bold leading-tight">{titleParts[1]}</span>
-                  </div>
-              ) : (
-                <span className="text-base font-bold">{column.title}</span>
-              )}
-          </CardTitle>
+          <div className="h-12 flex items-center justify-center">
+            <CardTitle className="text-xs font-bold whitespace-pre-wrap">
+                {hasMultipleParts ? (
+                    <div className="flex flex-col items-center">
+                      <span className="text-sm leading-tight">{titleParts[0]}</span>
+                      <span className="text-xl font-bold leading-tight">{titleParts[1]}</span>
+                    </div>
+                ) : (
+                  <span className="text-xl font-bold">{column.title}</span>
+                )}
+            </CardTitle>
+          </div>
           {!isAvailableList && (
             <Input
               placeholder="Bilinfo..."
