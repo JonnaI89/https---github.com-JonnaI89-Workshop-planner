@@ -21,12 +21,9 @@ import { Draggable } from '@hello-pangea/dnd';
 import { MechanicCard } from './mechanic-card';
 
 
-const adrTrackIds = ['track-1', 'track-10'];
-const otherTrackIds = [
-    'track-2', 'track-3', 'track-4', 'track-5', 'track-6', 'track-7', 'track-8', 'track-9',
+const allTrackIds = [
+    'track-1', 'track-2', 'track-3', 'track-4', 'track-5', 'track-6', 'track-7', 'track-8', 'track-9', 'track-10', 'track-11', 'track-12', 'track-13', 'track-14', 'track-15', 'track-16', 'track-17', 'track-18', 'track-19',
     'nybil',
-    ...Array.from({ length: 5 }, (_, i) => `track-${i + 11}`),
-    ...Array.from({ length: 4 }, (_, i) => `track-${i + 16}`),
 ];
 
 type WorkshopPlannerProps = {
@@ -413,20 +410,31 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
               <CardHeader>
                 <CardTitle>Verksted</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-6">
-                 <div>
-                  <h3 className="text-lg font-semibold mb-4 text-center border-b pb-2">ADR</h3>
-                  <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
-                    {adrTrackIds.map(renderTrack)}
-                  </div>
-                </div>
-                <div>
-                   <h3 className="text-lg font-semibold mb-4 mt-6 text-center border-b pb-2">Øvrige spor</h3>
-                   <div className="grid grid-cols-5 md:grid-cols-10 gap-4">
-                    {otherTrackIds.map(renderTrack)}
-                  </div>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-10 gap-4">
+                  {allTrackIds.slice(0, 10).map(id => renderTrack(id))}
                 </div>
               </CardContent>
+            </Card>
+             <Card className="bg-card/70 mt-4">
+              <CardHeader>
+                <CardTitle>Nybil</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-10 gap-4">
+                    {renderTrack('nybil')}
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="bg-card/70 mt-4">
+                <CardHeader>
+                    <CardTitle>Øvrig</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-10 gap-4">
+                        {allTrackIds.slice(10).filter(id => id !== 'nybil').map(id => renderTrack(id))}
+                    </div>
+                </CardContent>
             </Card>
           </div>
         </main>
@@ -434,7 +442,3 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     </DragDropContext>
   );
 }
-
-    
-
-    
