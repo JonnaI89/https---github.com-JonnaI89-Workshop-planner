@@ -1,6 +1,7 @@
 
 "use client";
 
+import React from 'react';
 import type { DroppableProvided } from '@hello-pangea/dnd';
 import { Draggable } from '@hello-pangea/dnd';
 import type { Column, Mechanic, Team } from '@/types';
