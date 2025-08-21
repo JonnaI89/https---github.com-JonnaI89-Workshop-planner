@@ -30,6 +30,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 
 const allTrackIds = [
@@ -233,18 +239,25 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
   
   const deleteTeam = (teamId: string) => {
     if (!data) return;
+    const teamName = data.teams[teamId]?.name || 'Ukjent';
     const newTeams = {...data.teams};
     delete newTeams[teamId];
+    
     const newMechanics = {...data.mechanics};
     Object.values(newMechanics).forEach(m => {
         if (m.teamId === teamId) {
             delete m.teamId;
         }
     });
+
     const newData = {...data, teams: newTeams, mechanics: newMechanics };
     setData(newData);
     updateFirestore(newData);
-    toast({title: 'Team fjernet'})
+    toast({
+      title: 'Team slettet',
+      description: `Team ${teamName} er fjernet.`,
+      variant: 'destructive'
+    })
   }
 
   const handleCarInfoChange = (columnId: string, newInfo: string) => {
@@ -342,7 +355,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     )
   };
 
-  const renderTrack = (colId: string, customTitle?: string) => {
+  const renderTrack = (colId: string, customTitle?: string, isSingleLine: boolean = false) => {
     if (!data) return null;
     let column: Column | undefined = data.columns[colId];
     if (!column) return <div className="bg-card"></div>;
@@ -463,22 +476,44 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                         </CardContent>
                     </Card>
                     <Card>
-                        <CardHeader className='pb-2'>
-                            <CardTitle className='text-lg flex items-center gap-2'><Users size={20}/> Behandle Team</CardTitle>
-                        </CardHeader>
-                        <CardContent className='space-y-2'>
-                            {Object.values(data.teams).map(team => (
-                                <div key={team.id} className='flex justify-between items-center text-sm p-2 bg-muted/50 rounded-md'>
-                                    <span>{team.name}</span>
-                                    <Button variant='ghost' size='icon' className='h-7 w-7' onClick={() => deleteTeam(team.id)}>
-                                        <Trash2 size={14}/>
-                                    </Button>
-                                </div>
-                            ))}
-                            <Dialog>
-                                <DialogTrigger asChild><Button className='w-full' variant='outline'><PlusCircle size={16} className="mr-2"/>Opprett team</Button></DialogTrigger>
-                                <DialogContent><DialogHeader><DialogTitle>Nytt Team</DialogTitle></DialogHeader><AddTeamForm onFinished={() => document.querySelector('[data-radix-dialog-trigger]')?.parentElement?.querySelector('button[aria-label="Close"]')?.click()}/></DialogContent>
-                            </Dialog>
+                        <CardContent className="p-0">
+                            <Accordion type="single" collapsible>
+                                <AccordionItem value="teams" className="border-none">
+                                    <AccordionTrigger className="p-4 hover:no-underline">
+                                        <CardTitle className='text-lg flex items-center gap-2'><Users size={20}/> Behandle Team</CardTitle>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="px-4 pb-4 space-y-2">
+                                        {Object.values(data.teams).map(team => (
+                                            <div key={team.id} className='flex justify-between items-center text-sm p-2 bg-muted/50 rounded-md'>
+                                                <span>{team.name}</span>
+                                                <AlertDialog>
+                                                  <AlertDialogTrigger asChild>
+                                                    <Button variant='ghost' size='icon' className='h-7 w-7' onClick={(e) => e.stopPropagation()}>
+                                                        <Trash2 size={14}/>
+                                                    </Button>
+                                                  </AlertDialogTrigger>
+                                                  <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                      <AlertDialogTitle>Er du sikker?</AlertDialogTitle>
+                                                      <AlertDialogDescription>
+                                                        Denne handlingen vil slette teamet <strong>{team.name}</strong> og fjerne alle mekanikere fra det.
+                                                      </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                      <AlertDialogCancel>Avbryt</AlertDialogCancel>
+                                                      <AlertDialogAction onClick={() => deleteTeam(team.id)} className="bg-destructive hover:bg-destructive/90">Slett</AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                  </AlertDialogContent>
+                                                </AlertDialog>
+                                            </div>
+                                        ))}
+                                        <Dialog>
+                                            <DialogTrigger asChild><Button className='w-full' variant='outline'><PlusCircle size={16} className="mr-2"/>Opprett team</Button></DialogTrigger>
+                                            <DialogContent><DialogHeader><DialogTitle>Nytt Team</DialogTitle></DialogHeader><AddTeamForm onFinished={() => document.querySelector('[data-radix-dialog-trigger]')?.parentElement?.querySelector('button[aria-label="Close"]')?.click()}/></DialogContent>
+                                        </Dialog>
+                                    </AccordionContent>
+                                </AccordionItem>
+                            </Accordion>
                         </CardContent>
                     </Card>
                 </div>
@@ -486,29 +521,27 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
         )}
        
         <main className="flex-1 flex flex-col overflow-auto p-4">
-             <div className="grid grid-cols-9 grid-rows-2 gap-px bg-border border border-border flex-grow">
+             <div className="grid grid-cols-8 grid-rows-2 gap-px bg-border border border-border flex-grow">
                 {/* Top Row */}
                 {renderTrack('track-1', 'ADR\n1')}
                 {renderTrack('track-2', 'GRAV\n2')}
                 {renderTrack('track-3', 'GRAV\n3')}
-                {renderTrack('track-4', '4')}
-                {renderTrack('track-5', '5')}
-                {renderTrack('track-6', '6')}
-                {renderTrack('track-7', '7')}
-                {renderTrack('track-8', '8')}
-                {renderTrack('track-9', 'BUSS\n9')}
+                {renderTrack('track-4', '4', true)}
+                {renderTrack('track-5', '5', true)}
+                {renderTrack('track-6', '6', true)}
+                {renderTrack('track-7', '7', true)}
+                {renderTrack('track-8', 'BUSS\n8')}
                 
 
                 {/* Bottom Row */}
+                {renderTrack('track-9', '9', true)}
                 {renderTrack('track-11', 'ADR\n11')}
-                {renderTrack('track-12', '12')}
-                {renderTrack('track-13', '13')}
+                {renderTrack('track-12', '12', true)}
+                {renderTrack('track-13', '13', true)}
                 {renderTrack('track-14', 'VASKEHALL\n14')}
-                {renderTrack('track-15', '15')}
-                {renderTrack('track-16', '16')}
-                {renderTrack('track-17', '17')}
-                {renderTrack('track-18', '18')}
-                {renderTrack('nybil', 'NYBIL')}
+                {renderTrack('track-15', '15', true)}
+                {renderTrack('track-16', '16', true)}
+                {renderTrack('nybil', 'NYBIL', true)}
                 
             </div>
         </main>
@@ -516,5 +549,3 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     </DragDropContext>
   );
 }
-
-    
