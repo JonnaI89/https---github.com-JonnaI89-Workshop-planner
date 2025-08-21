@@ -97,14 +97,6 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
         };
 
         const finishMechanicIds = Array.from(finish.mechanicIds);
-        if (finish.id !== 'available' && finish.mechanicIds.length > 0) {
-            toast({
-                title: "Spor er opptatt",
-                description: `Spor ${finish.title.split(' ').pop()} har allerede en mekaniker.`,
-                variant: 'destructive'
-            })
-            return;
-        }
         finishMechanicIds.splice(destination.index, 0, draggableId);
         const newFinish = {
             ...finish,
@@ -226,7 +218,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                 <p className="text-muted-foreground">Verkstedplanlegger</p>
             </div>
             <div className="flex-grow flex flex-col overflow-hidden">
-                    <Droppable droppableId="available">
+                    <Droppable droppableId="available" isDropDisabled={!isAdmin}>
                         {(provided) => (
                         <WorkshopColumn
                             column={data.columns['available']}
@@ -239,7 +231,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                     </Droppable>
                 </div>
                 <div className='p-4 border-t space-y-4'>
-                     <Link href="/mechanic-view" target="_blank" rel="noopener noreferrer">
+                    <Link href="/mechanic-view" target="_blank" rel="noopener noreferrer">
                         <Button className='w-full' variant='default'><Eye size={16} className="mr-2"/>Mekanikervisning</Button>
                     </Link>
                     <Card>
