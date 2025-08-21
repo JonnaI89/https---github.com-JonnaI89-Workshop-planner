@@ -355,7 +355,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     )
   };
 
-  const renderTrack = (colId: string, customTitle?: string, isSingleLine: boolean = false) => {
+  const renderTrack = (colId: string, customTitle?: string) => {
     if (!data) return null;
     let column: Column | undefined = data.columns[colId];
     if (!column) return <div className="bg-card"></div>;
@@ -521,28 +521,31 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
         )}
        
         <main className="flex-1 flex flex-col overflow-auto p-4">
-             <div className="grid grid-cols-8 grid-rows-2 gap-px bg-border border border-border flex-grow">
+             <div className="grid grid-cols-10 grid-rows-[auto_1fr] gap-px bg-border border border-border flex-grow">
                 {/* Top Row */}
                 {renderTrack('track-1', 'ADR\n1')}
                 {renderTrack('track-2', 'GRAV\n2')}
                 {renderTrack('track-3', 'GRAV\n3')}
-                {renderTrack('track-4', '4', true)}
-                {renderTrack('track-5', '5', true)}
-                {renderTrack('track-6', '6', true)}
-                {renderTrack('track-7', '7', true)}
-                {renderTrack('track-8', 'BUSS\n8')}
-                
-
+                {renderTrack('track-4', '4')}
+                {renderTrack('track-5', '5')}
+                {renderTrack('track-6', '6')}
+                {renderTrack('track-7', '7')}
+                {renderTrack('track-8', '8')}
+                {renderTrack('track-9', 'BUSS\n9')}
+                {renderTrack('nybil', 'NYBIL')}
+            </div>
+            <div className="mt-px grid grid-cols-10 grid-rows-[auto_1fr] gap-px bg-border border border-border flex-grow">
                 {/* Bottom Row */}
-                {renderTrack('track-9', '9', true)}
                 {renderTrack('track-11', 'ADR\n11')}
-                {renderTrack('track-12', '12', true)}
-                {renderTrack('track-13', '13', true)}
+                {renderTrack('track-12', '12')}
+                {renderTrack('track-13', '13')}
                 {renderTrack('track-14', 'VASKEHALL\n14')}
-                {renderTrack('track-15', '15', true)}
-                {renderTrack('track-16', '16', true)}
-                {renderTrack('nybil', 'NYBIL', true)}
-                
+                {renderTrack('track-15', 'KRAN\n15')}
+                {renderTrack('track-16', 'KRAN\n16')}
+                {renderTrack('track-17', 'KRAN\n17')}
+                {renderTrack('track-18', 'KRAN\n18')}
+                {renderTrack('track-19', 'KRAN\n19')}
+                <div className="bg-background"></div>
             </div>
         </main>
       </div>
