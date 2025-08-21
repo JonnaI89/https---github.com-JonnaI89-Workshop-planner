@@ -1,0 +1,34 @@
+import type { WorkshopState } from '@/types';
+
+export const initialData: WorkshopState = {
+  mechanics: {
+    'mech-1': { id: 'mech-1', name: 'Jan Halvorsen', teamId: 'team-a' },
+    'mech-2': { id: 'mech-2', name: 'Ola Nordmann', teamId: 'team-a' },
+    'mech-3': { id: 'mech-3', name: 'Kari Svendsen', teamId: 'team-b' },
+    'mech-4': { id: 'mech-4', name: 'Sven Åge', teamId: 'team-c' },
+    'mech-5': { id: 'mech-5', name: 'Erik Johnsen', teamId: 'team-b' },
+    'mech-6': { id: 'mech-6', name: 'Lars Larsen' },
+  },
+  teams: {
+    'team-a': { id: 'team-a', name: 'Team Alpha' },
+    'team-b': { id: 'team-b', name: 'Team Bravo' },
+    'team-c': { id: 'team-c', name: 'Team Charlie' },
+  },
+  columns: {
+    'available': {
+      id: 'available',
+      title: 'Tilgjengelige Mekanikere',
+      mechanicIds: ['mech-1', 'mech-2', 'mech-3', 'mech-4', 'mech-5', 'mech-6'],
+    },
+    ...Object.fromEntries(
+      Array.from({ length: 19 }, (_, i) => i + 1).map(trackNum => [
+        `track-${trackNum}`,
+        {
+          id: `track-${trackNum}`,
+          title: `Spor ${trackNum}`,
+          mechanicIds: [],
+        }
+      ])
+    )
+  },
+};
