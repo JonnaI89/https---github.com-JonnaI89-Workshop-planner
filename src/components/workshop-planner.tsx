@@ -19,6 +19,17 @@ import Link from 'next/link';
 import { ScrollArea } from './ui/scroll-area';
 import { Draggable } from '@hello-pangea/dnd';
 import { MechanicCard } from './mechanic-card';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 
 const allTrackIds = [
@@ -39,6 +50,8 @@ const availableTeamColors = [
     'border-pink-500',
     'border-indigo-500',
     'border-teal-500',
+    'border-orange-500',
+    'border-cyan-500',
 ];
 
 export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps) {
@@ -174,13 +187,42 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     toast({ title: "Mekaniker oppdatert" });
   };
 
+  const deleteMechanic = (mechanicId: string) => {
+    if (!data) return;
+
+    const mechanicName = data.mechanics[mechanicId]?.name || 'Ukjent';
+    const newMechanics = { ...data.mechanics };
+    delete newMechanics[mechanicId];
+
+    const newColumns = { ...data.columns };
+    for (const columnId in newColumns) {
+      newColumns[columnId].mechanicIds = newColumns[columnId].mechanicIds.filter(
+        id => id !== mechanicId
+      );
+    }
+
+    const newData = {
+      ...data,
+      mechanics: newMechanics,
+      columns: newColumns,
+    };
+
+    setData(newData);
+    updateFirestore(newData);
+    toast({
+      title: "Mekaniker slettet",
+      description: `${mechanicName} er fjernet fra systemet.`,
+      variant: 'destructive'
+    });
+  };
+
 
   const addTeam = (name: string) => {
     if (!data) return;
     const id = `team-${new Date().getTime()}`;
 
     const usedColors = Object.values(data.teams).map(t => t.color);
-    const nextColor = availableTeamColors.find(c => !usedColors.includes(c)) || availableTeamColors[0];
+    const nextColor = availableTeamColors.find(c => !usedColors.includes(c)) || availableTeamColors[Math.floor(Math.random() * availableTeamColors.length)];
     
     const newTeam: Team = { id, name, color: nextColor };
     const newData = { ...data, teams: { ...data.teams, [id]: newTeam } };
@@ -331,7 +373,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     return <div>Laster data...</div>;
   }
 
-  const availableMechanics = data.columns['available'].mechanicIds.map(id => data.mechanics[id]);
+  const availableMechanics = data.columns['available'].mechanicIds.map(id => data.mechanics[id]).filter(Boolean);
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>
@@ -376,6 +418,25 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                                                     {editingMechanic && <EditMechanicForm mechanic={editingMechanic} />}
                                                 </DialogContent>
                                             </Dialog>
+                                            <AlertDialog>
+                                              <AlertDialogTrigger asChild>
+                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                                                  <Trash2 size={14} />
+                                                </Button>
+                                              </AlertDialogTrigger>
+                                              <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                  <AlertDialogTitle>Er du sikker?</AlertDialogTitle>
+                                                  <AlertDialogDescription>
+                                                    Denne handlingen kan ikke angres. Dette vil permanent slette mekanikeren <strong>{mechanic.name}</strong>.
+                                                  </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                  <AlertDialogCancel>Avbryt</AlertDialogCancel>
+                                                  <AlertDialogAction onClick={() => deleteMechanic(mechanic.id)} className="bg-destructive hover:bg-destructive/90">Slett</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                              </AlertDialogContent>
+                                            </AlertDialog>
                                           </div>
                                       )}
                                   </Draggable>
@@ -425,7 +486,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
         )}
        
         <main className="flex-1 flex flex-col overflow-auto p-4">
-             <div className="grid grid-cols-10 grid-rows-2 gap-px bg-border border border-border flex-grow">
+             <div className="grid grid-cols-9 grid-rows-2 gap-px bg-border border border-border flex-grow">
                 {/* Top Row */}
                 {renderTrack('track-1', 'ADR\n1')}
                 {renderTrack('track-2', 'GRAV\n2')}
@@ -436,7 +497,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                 {renderTrack('track-7', '7')}
                 {renderTrack('track-8', '8')}
                 {renderTrack('track-9', 'BUSS\n9')}
-                {renderTrack('nybil', 'NYBIL')}
+                
 
                 {/* Bottom Row */}
                 {renderTrack('track-11', 'ADR\n11')}
@@ -447,11 +508,13 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                 {renderTrack('track-16', '16')}
                 {renderTrack('track-17', '17')}
                 {renderTrack('track-18', '18')}
-                {renderTrack('track-19', '19')}
-                <div className="bg-card"></div>
+                {renderTrack('nybil', 'NYBIL')}
+                
             </div>
         </main>
       </div>
     </DragDropContext>
   );
 }
+
+    
