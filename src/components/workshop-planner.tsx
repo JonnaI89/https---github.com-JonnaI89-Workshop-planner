@@ -11,11 +11,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { PlusCircle, Trash2, Users, Wrench, Eye } from 'lucide-react';
+import { PlusCircle, Trash2, Users, Wrench, Eye, Pencil } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { doc, setDoc, onSnapshot } from "firebase/firestore";
 import { db } from '@/lib/firebase';
 import Link from 'next/link';
+import { ScrollArea } from './ui/scroll-area';
+import { Draggable } from '@hello-pangea/dnd';
+import { MechanicCard } from './mechanic-card';
 
 
 const trackIds = [
@@ -32,6 +35,7 @@ type WorkshopPlannerProps = {
 
 export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps) {
   const [data, setData] = useState<WorkshopState | null>(workshopState);
+  const [editingMechanic, setEditingMechanic] = useState<Mechanic | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -133,6 +137,21 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     updateFirestore(newData);
     toast({ title: "Mekaniker lagt til", description: `${name} er nå tilgjengelig.` });
   };
+  
+  const editMechanic = (mechanicId: string, name: string, teamId?: string) => {
+    if (!data) return;
+    const updatedMechanic = { ...data.mechanics[mechanicId], name, teamId };
+    const newData = {
+      ...data,
+      mechanics: {
+        ...data.mechanics,
+        [mechanicId]: updatedMechanic
+      }
+    };
+    setData(newData);
+    updateFirestore(newData);
+    toast({ title: "Mekaniker oppdatert" });
+  };
 
   const addTeam = (name: string) => {
     if (!data) return;
@@ -193,6 +212,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                     <SelectValue placeholder="Velg et team" />
                 </SelectTrigger>
                 <SelectContent>
+                    <SelectItem value="no-team">Ikke tildelt</SelectItem>
                     {Object.values(data.teams).map(team => (
                         <SelectItem key={team.id} value={team.id}>{team.name}</SelectItem>
                     ))}
@@ -201,6 +221,38 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
           </div>
         </div>
         <Button type="submit">Legg til mekaniker</Button>
+      </form>
+    );
+  };
+
+  const EditMechanicForm = ({ mechanic }: { mechanic: Mechanic }) => {
+    if (!data) return null;
+    const [name, setName] = useState(mechanic.name);
+    const [teamId, setTeamId] = useState<string | undefined>(mechanic.teamId);
+
+    return (
+      <form onSubmit={(e) => { e.preventDefault(); editMechanic(mechanic.id, name, teamId === 'no-team' ? undefined : teamId); setEditingMechanic(null); }}>
+        <div className="grid gap-4 py-4">
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="edit-name" className="text-right">Navn</Label>
+            <Input id="edit-name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3" required />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <Label htmlFor="edit-team" className="text-right">Team</Label>
+             <Select onValueChange={setTeamId} value={teamId}>
+                <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Velg et team" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="no-team">Ikke tildelt</SelectItem>
+                    {Object.values(data.teams).map(team => (
+                        <SelectItem key={team.id} value={team.id}>{team.name}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <Button type="submit">Lagre endringer</Button>
       </form>
     );
   };
@@ -224,6 +276,8 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     return <div>Laster data...</div>;
   }
 
+  const availableMechanics = data.columns['available'].mechanicIds.map(id => data.mechanics[id]);
+
   return (
     <DragDropContext onDragEnd={onDragEnd} >
       <div className="flex h-screen bg-background font-sans">
@@ -233,18 +287,51 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                 <h1 className="text-2xl font-bold text-primary">WorkshopFlow</h1>
                 <p className="text-muted-foreground">Verkstedplanlegger</p>
             </div>
-            <div className="flex-grow flex flex-col overflow-hidden">
-                    <Droppable droppableId="available" isDropDisabled={!isAdmin}>
-                        {(provided) => (
-                        <WorkshopColumn
-                            column={data.columns['available']}
-                            mechanics={data.columns['available'].mechanicIds.map(id => data.mechanics[id])}
-                            teams={data.teams}
-                            provided={provided}
-                            isDropDisabled={!isAdmin}
-                        />
-                        )}
-                    </Droppable>
+            <div className="flex-grow flex flex-col overflow-hidden p-4">
+                <h2 className="text-base font-semibold mb-2 text-center">{data.columns['available'].title}</h2>
+                <ScrollArea className="flex-grow">
+                  <Droppable droppableId="available" isDropDisabled={!isAdmin}>
+                      {(provided, snapshot) => (
+                          <div
+                              ref={provided.innerRef}
+                              {...provided.droppableProps}
+                              className={`min-h-[100px] p-2 transition-colors duration-200 rounded-md ${snapshot.isDraggingOver ? 'bg-accent/30' : ''}`}
+                          >
+                              {availableMechanics.map((mechanic, index) => (
+                                  <Draggable key={mechanic.id} draggableId={mechanic.id} index={index} isDragDisabled={!isAdmin}>
+                                      {(provided) => (
+                                          <div className="flex items-center gap-2 mb-2">
+                                            <div className="flex-grow">
+                                                <MechanicCard
+                                                    mechanic={mechanic}
+                                                    team={mechanic.teamId ? data.teams[mechanic.teamId] : undefined}
+                                                    provided={provided}
+                                                />
+                                            </div>
+                                            <Dialog onOpenChange={(open) => !open && setEditingMechanic(null)}>
+                                                <DialogTrigger asChild>
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setEditingMechanic(mechanic)}>
+                                                        <Pencil size={14} />
+                                                    </Button>
+                                                </DialogTrigger>
+                                                {editingMechanic && editingMechanic.id === mechanic.id && (
+                                                <DialogContent>
+                                                    <DialogHeader>
+                                                        <DialogTitle>Rediger Mekaniker</DialogTitle>
+                                                    </DialogHeader>
+                                                    <EditMechanicForm mechanic={editingMechanic} />
+                                                </DialogContent>
+                                                )}
+                                            </Dialog>
+                                          </div>
+                                      )}
+                                  </Draggable>
+                              ))}
+                              {provided.placeholder}
+                          </div>
+                      )}
+                  </Droppable>
+                </ScrollArea>
                 </div>
                 <div className='p-4 border-t space-y-4'>
                     <Link href="/mechanic-view" target="_blank" rel="noopener noreferrer">
@@ -295,7 +382,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                   const column = data.columns[colId];
                   if (!column) return null;
                   return (
-                    <Droppable droppableId={colId} key={colId} isDropDisabled={!isAdmin}>
+                    <Droppable droppableId={colId} key={colId} isDropDisabled={!isAdmin} >
                       {(provided, snapshot) => (
                         <div className={`transition-colors duration-200 rounded-lg ${snapshot.isDraggingOver ? 'bg-accent/30' : ''}`}>
                           <WorkshopColumn

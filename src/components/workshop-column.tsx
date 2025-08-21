@@ -31,6 +31,12 @@ export function WorkshopColumn({ column, mechanics, teams, provided, isDropDisab
 
   const hasCarInfo = column.carInfo && column.carInfo.trim() !== '';
 
+  if (isAvailableList) {
+    // This column is now handled directly in workshop-planner.tsx to allow for edit buttons.
+    // This component will just render the placeholder for dnd.
+    return <div ref={provided.innerRef} {...provided.droppableProps} className="min-h-[100px]">{provided.placeholder}</div>
+  }
+
   return (
     <div ref={provided.innerRef} {...provided.droppableProps} className={cn("h-full", isAvailableList ? "" : "w-full flex-shrink-0")}>
       <Card className={cn(
