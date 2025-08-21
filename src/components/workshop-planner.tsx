@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -225,21 +226,21 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                 <p className="text-muted-foreground">Verkstedplanlegger</p>
             </div>
             <div className="flex-grow flex flex-col overflow-hidden">
-                    <Droppable droppableId="available" isDropDisabled={true}>
+                    <Droppable droppableId="available">
                         {(provided) => (
                         <WorkshopColumn
                             column={data.columns['available']}
                             mechanics={data.columns['available'].mechanicIds.map(id => data.mechanics[id])}
                             teams={data.teams}
                             provided={provided}
-                            isDropDisabled={true}
+                            isDropDisabled={!isAdmin}
                         />
                         )}
                     </Droppable>
                 </div>
                 <div className='p-4 border-t space-y-4'>
-                    <Link href="/mechanic-view" target="_blank" rel="noopener noreferrer">
-                      <Button className='w-full' variant='default'><Eye size={16} className="mr-2"/>Mekanikervisning</Button>
+                     <Link href="/mechanic-view" target="_blank" rel="noopener noreferrer">
+                        <Button className='w-full' variant='default'><Eye size={16} className="mr-2"/>Mekanikervisning</Button>
                     </Link>
                     <Card>
                         <CardHeader className='pb-2'>
