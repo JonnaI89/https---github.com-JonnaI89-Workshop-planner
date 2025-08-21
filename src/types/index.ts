@@ -13,6 +13,7 @@ export interface Column {
   id: string;
   title: string;
   mechanicIds: string[];
+  carInfo?: string;
 }
 
 export interface WorkshopState {

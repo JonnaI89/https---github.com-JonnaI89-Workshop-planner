@@ -15,7 +15,6 @@ import { PlusCircle, Trash2, Users, Wrench, Eye } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { doc, setDoc, onSnapshot } from "firebase/firestore";
 import { db } from '@/lib/firebase';
-import { initialData } from '@/lib/initial-data';
 import Link from 'next/link';
 
 
@@ -159,6 +158,23 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     toast({title: 'Team fjernet'})
   }
 
+  const handleCarInfoChange = (columnId: string, newInfo: string) => {
+    if (!data) return;
+    const column = data.columns[columnId];
+    if (column) {
+      const newColumn = { ...column, carInfo: newInfo };
+      const newData = {
+        ...data,
+        columns: {
+          ...data.columns,
+          [columnId]: newColumn,
+        },
+      };
+      setData(newData);
+      updateFirestore(newData);
+    }
+  };
+
   const AddMechanicForm = () => {
     if (!data) return null;
     const [name, setName] = useState('');
@@ -288,6 +304,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                             teams={data.teams}
                             provided={provided}
                             isDropDisabled={!isAdmin}
+                            onCarInfoChange={handleCarInfoChange}
                           />
                         </div>
                       )}
