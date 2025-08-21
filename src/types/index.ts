@@ -5,8 +5,9 @@ export interface Mechanic {
 }
 
 export interface Team {
-  id: string;
+  id:string;
   name: string;
+  color: string;
 }
 
 export interface Column {

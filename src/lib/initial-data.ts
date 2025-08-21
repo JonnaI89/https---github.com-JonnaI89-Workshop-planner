@@ -10,9 +10,9 @@ export const initialData: WorkshopState = {
     'mech-6': { id: 'mech-6', name: 'Lars Larsen' },
   },
   teams: {
-    'team-a': { id: 'team-a', name: 'Team Alpha' },
-    'team-b': { id: 'team-b', name: 'Team Bravo' },
-    'team-c': { id: 'team-c', name: 'Team Charlie' },
+    'team-a': { id: 'team-a', name: 'Team Alpha', color: 'border-blue-500' },
+    'team-b': { id: 'team-b', name: 'Team Bravo', color: 'border-green-500' },
+    'team-c': { id: 'team-c', name: 'Team Charlie', color: 'border-yellow-500' },
   },
   columns: {
     'available': {

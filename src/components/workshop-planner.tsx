@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { DragDropContext, Droppable, OnDragEndResponder } from '@hello-pangea/dnd';
-import type { WorkshopState, Mechanic, Team } from '@/types';
+import type { WorkshopState, Mechanic, Team, Column } from '@/types';
 import { WorkshopColumn } from './workshop-column';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
@@ -30,6 +30,16 @@ type WorkshopPlannerProps = {
     isAdmin: boolean;
     workshopState: WorkshopState | null;
 }
+
+const availableTeamColors = [
+    'border-blue-500',
+    'border-green-500',
+    'border-yellow-500',
+    'border-purple-500',
+    'border-pink-500',
+    'border-indigo-500',
+    'border-teal-500',
+];
 
 export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps) {
   const [data, setData] = useState<WorkshopState | null>(workshopState);
@@ -168,7 +178,11 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
   const addTeam = (name: string) => {
     if (!data) return;
     const id = `team-${new Date().getTime()}`;
-    const newTeam: Team = { id, name };
+
+    const usedColors = Object.values(data.teams).map(t => t.color);
+    const nextColor = availableTeamColors.find(c => !usedColors.includes(c)) || availableTeamColors[0];
+    
+    const newTeam: Team = { id, name, color: nextColor };
     const newData = { ...data, teams: { ...data.teams, [id]: newTeam } };
     setData(newData);
     updateFirestore(newData);
@@ -288,20 +302,20 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
 
   const renderTrack = (colId: string, customTitle?: string) => {
     if (!data) return null;
-    let column = data.columns[colId];
-    if (!column) return <div className="bg-card"></div>; // Return an empty cell if column doesn't exist
+    let column: Column | undefined = data.columns[colId];
+    if (!column) return <div className="bg-card"></div>;
 
     if (customTitle) {
       column = { ...column, title: customTitle };
     }
     
     return (
-      <Droppable droppableId={colId} key={colId} isDropDisabled={!isAdmin} >
+      <Droppable droppableId={colId} key={colId} isDropDisabled={!isAdmin}>
         {(provided, snapshot) => (
-          <div className={`transition-colors duration-200 rounded-lg h-full ${snapshot.isDraggingOver ? 'bg-accent/30' : ''}`}>
+          <div className={`transition-colors duration-200 h-full ${snapshot.isDraggingOver ? 'bg-accent/30' : ''}`}>
             <WorkshopColumn
-              column={column}
-              mechanics={column.mechanicIds.map(id => data.mechanics[id])}
+              column={column as Column}
+              mechanics={(column as Column).mechanicIds.map(id => data.mechanics[id])}
               teams={data.teams}
               provided={provided}
               isDropDisabled={!isAdmin}
@@ -310,8 +324,8 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
           </div>
         )}
       </Droppable>
-    )
-  }
+    );
+  };
 
   if (!data) {
     return <div>Laster data...</div>;
@@ -411,7 +425,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
         )}
        
         <main className="flex-1 flex flex-col overflow-auto p-4">
-            <div className="grid grid-cols-10 grid-rows-2 gap-px bg-border border border-border flex-grow">
+             <div className="grid grid-cols-10 grid-rows-2 gap-px bg-border border border-border flex-grow">
                 {/* Top Row */}
                 {renderTrack('track-1', 'ADR\n1')}
                 {renderTrack('track-2', 'GRAV\n2')}
@@ -434,7 +448,6 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                 {renderTrack('track-17', '17')}
                 {renderTrack('track-18', '18')}
                 {renderTrack('track-19', '19')}
-                {/* Empty cell to fill the grid */}
                 <div className="bg-card"></div>
             </div>
         </main>

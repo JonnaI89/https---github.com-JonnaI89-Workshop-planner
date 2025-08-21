@@ -12,14 +12,8 @@ type MechanicCardProps = {
   provided: DraggableProvided;
 };
 
-const teamColors: { [key: string]: string } = {
-  'team-a': 'border-blue-500',
-  'team-b': 'border-green-500',
-  'team-c': 'border-yellow-500',
-};
-
 export function MechanicCard({ mechanic, team, provided }: MechanicCardProps) {
-  const teamColorClass = team ? teamColors[team.id] || 'border-gray-300' : 'border-gray-300';
+  const teamColorClass = team ? team.color : 'border-gray-300';
 
   return (
     <Card
