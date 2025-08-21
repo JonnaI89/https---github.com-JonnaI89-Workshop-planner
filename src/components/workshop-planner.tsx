@@ -123,7 +123,11 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
   const addMechanic = (name: string, teamId?: string) => {
     if (!data) return;
     const id = `mech-${new Date().getTime()}`;
-    const newMechanic: Mechanic = { id, name, teamId };
+    const newMechanic: Mechanic = { id, name };
+    if (teamId && teamId !== 'no-team') {
+      newMechanic.teamId = teamId;
+    }
+
     const availableCol = data.columns['available'];
     const newData = {
       ...data,
@@ -138,9 +142,17 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     toast({ title: "Mekaniker lagt til", description: `${name} er nå tilgjengelig.` });
   };
   
-  const editMechanic = (mechanicId: string, name: string, teamId?: string) => {
+ const editMechanic = (mechanicId: string, name: string, teamId?: string) => {
     if (!data) return;
-    const updatedMechanic = { ...data.mechanics[mechanicId], name, teamId };
+    
+    const updatedMechanic: Mechanic = { ...data.mechanics[mechanicId], name };
+
+    if (teamId && teamId !== 'no-team') {
+      updatedMechanic.teamId = teamId;
+    } else {
+      delete updatedMechanic.teamId;
+    }
+    
     const newData = {
       ...data,
       mechanics: {
@@ -169,7 +181,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     delete newTeams[teamId];
     const newMechanics = {...data.mechanics};
     Object.values(newMechanics).forEach(m => {
-        if (m.teamId === teamId) m.teamId = undefined;
+        if (m.teamId === teamId) delete m.teamId;
     });
     const newData = {...data, teams: newTeams, mechanics: newMechanics };
     setData(newData);
@@ -231,7 +243,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     const [teamId, setTeamId] = useState<string | undefined>(mechanic.teamId);
 
     return (
-      <form onSubmit={(e) => { e.preventDefault(); editMechanic(mechanic.id, name, teamId === 'no-team' ? undefined : teamId); setEditingMechanic(null); }}>
+      <form onSubmit={(e) => { e.preventDefault(); editMechanic(mechanic.id, name, teamId); setEditingMechanic(null); }}>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="edit-name" className="text-right">Navn</Label>
