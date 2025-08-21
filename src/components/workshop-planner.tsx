@@ -418,3 +418,5 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     </DragDropContext>
   );
 }
+
+    
