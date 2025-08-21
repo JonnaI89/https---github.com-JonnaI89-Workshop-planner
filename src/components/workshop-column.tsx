@@ -20,10 +20,10 @@ export function WorkshopColumn({ column, mechanics, teams, provided, isDropDisab
   const isAvailableList = column.id === 'available';
 
   return (
-    <div ref={provided.innerRef} {...provided.droppableProps} className={cn("h-full", isAvailableList ? "" : "w-64 flex-shrink-0")}>
+    <div ref={provided.innerRef} {...provided.droppableProps} className={cn("h-full", isAvailableList ? "" : "w-full flex-shrink-0")}>
       <Card className={cn("flex flex-col h-full", isAvailableList ? 'border-0 shadow-none bg-transparent' : 'bg-muted/50')}>
-        <CardHeader className={cn(isAvailableList ? 'px-4 pt-4 pb-2' : 'p-4')}>
-          <CardTitle className="text-base font-semibold">{column.title}</CardTitle>
+        <CardHeader className={cn(isAvailableList ? 'px-4 pt-4 pb-2' : 'p-4', 'text-center')}>
+          <CardTitle className="text-base font-semibold">{column.title.replace('Spor ', '')}</CardTitle>
         </CardHeader>
         <CardContent className="flex-grow p-2 overflow-hidden">
           <ScrollArea className={cn("h-full", isAvailableList ? 'pr-4' : '')}>

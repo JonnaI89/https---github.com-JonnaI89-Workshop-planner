@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { DragDropContext, Droppable, Draggable, OnDragEndResponder } from '@hello-pangea/dnd';
+import { DragDropContext, Droppable, OnDragEndResponder } from '@hello-pangea/dnd';
 import { initialData } from '@/lib/initial-data';
 import type { WorkshopState, Mechanic, Team } from '@/types';
 import { WorkshopColumn } from './workshop-column';
@@ -14,8 +14,12 @@ import { useToast } from '@/hooks/use-toast';
 import { PlusCircle, Trash2, Users, Wrench } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
-const tracksArea1 = Array.from({ length: 11 }, (_, i) => `track-${i + 1}`);
-const tracksArea2 = Array.from({ length: 10 }, (_, i) => `track-${i + 10}`);
+const trackIds = [
+    ...Array.from({ length: 9 }, (_, i) => `track-${i + 1}`),
+    'nybil',
+    ...Array.from({ length: 5 }, (_, i) => `track-${i + 10}`),
+    ...Array.from({ length: 4 }, (_, i) => `track-${i + 16}`),
+];
 
 export function WorkshopPlanner() {
   const [data, setData] = useState<WorkshopState>(initialData);
@@ -70,7 +74,7 @@ export function WorkshopPlanner() {
     if (finish.id !== 'available' && finish.mechanicIds.length > 0) {
       toast({
         title: "Spor er opptatt",
-        description: `Spor ${finish.title.split(' ')[1]} har allerede en mekaniker.`,
+        description: `Spor ${finish.title.split(' ').pop()} har allerede en mekaniker.`,
         variant: 'destructive'
       })
       return;
@@ -229,53 +233,31 @@ export function WorkshopPlanner() {
         {/* Main Content */}
         <main className="flex-1 flex flex-col overflow-hidden">
           <div className="flex-grow p-6 overflow-auto">
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-              {/* Area 1 */}
-              <Card className="bg-card/70">
-                <CardHeader>
-                  <CardTitle>Hall 1</CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {tracksArea1.map(colId => (
+            <Card className="bg-card/70">
+              <CardHeader>
+                <CardTitle>Verksted</CardTitle>
+              </CardHeader>
+              <CardContent className="grid grid-cols-5 md:grid-cols-10 gap-4">
+                {trackIds.map(colId => {
+                  const column = data.columns[colId];
+                  if (!column) return null;
+                  return (
                     <Droppable droppableId={colId} key={colId}>
                       {(provided, snapshot) => (
                         <div className={`transition-colors duration-200 rounded-lg ${snapshot.isDraggingOver ? 'bg-accent/30' : ''}`}>
                           <WorkshopColumn
-                            column={data.columns[colId]}
-                            mechanics={data.columns[colId].mechanicIds.map(id => data.mechanics[id])}
+                            column={column}
+                            mechanics={column.mechanicIds.map(id => data.mechanics[id])}
                             teams={data.teams}
                             provided={provided}
                           />
                         </div>
                       )}
                     </Droppable>
-                  ))}
-                </CardContent>
-              </Card>
-
-              {/* Area 2 */}
-              <Card className="bg-card/70">
-                <CardHeader>
-                  <CardTitle>Hall 2</CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {tracksArea2.map(colId => (
-                    <Droppable droppableId={colId} key={colId}>
-                      {(provided, snapshot) => (
-                         <div className={`transition-colors duration-200 rounded-lg ${snapshot.isDraggingOver ? 'bg-accent/30' : ''}`}>
-                            <WorkshopColumn
-                                column={data.columns[colId]}
-                                mechanics={data.columns[colId].mechanicIds.map(id => data.mechanics[id])}
-                                teams={data.teams}
-                                provided={provided}
-                            />
-                        </div>
-                      )}
-                    </Droppable>
-                  ))}
-                </CardContent>
-              </Card>
-            </div>
+                  )
+                })}
+              </CardContent>
+            </Card>
           </div>
         </main>
       </div>
