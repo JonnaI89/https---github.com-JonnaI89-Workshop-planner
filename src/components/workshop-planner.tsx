@@ -21,10 +21,12 @@ import { Draggable } from '@hello-pangea/dnd';
 import { MechanicCard } from './mechanic-card';
 
 
-const trackIds = [
-    ...Array.from({ length: 9 }, (_, i) => `track-${i + 1}`),
+const adrTrackIds = [
+    ...Array.from({ length: 10 }, (_, i) => `track-${i + 1}`),
+];
+const otherTrackIds = [
     'nybil',
-    ...Array.from({ length: 5 }, (_, i) => `track-${i + 10}`),
+    ...Array.from({ length: 5 }, (_, i) => `track-${i + 11}`),
     ...Array.from({ length: 4 }, (_, i) => `track-${i + 16}`),
 ];
 
@@ -285,6 +287,28 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     )
   };
 
+  const renderTrack = (colId: string) => {
+    if (!data) return null;
+    const column = data.columns[colId];
+    if (!column) return null;
+    return (
+      <Droppable droppableId={colId} key={colId} isDropDisabled={!isAdmin} >
+        {(provided, snapshot) => (
+          <div className={`transition-colors duration-200 rounded-lg ${snapshot.isDraggingOver ? 'bg-accent/30' : ''}`}>
+            <WorkshopColumn
+              column={column}
+              mechanics={column.mechanicIds.map(id => data.mechanics[id])}
+              teams={data.teams}
+              provided={provided}
+              isDropDisabled={!isAdmin}
+              onCarInfoChange={handleCarInfoChange}
+            />
+          </div>
+        )}
+      </Droppable>
+    )
+  }
+
   if (!data) {
     return <div>Laster data...</div>;
   }
@@ -390,27 +414,18 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
               <CardHeader>
                 <CardTitle>Verksted</CardTitle>
               </CardHeader>
-              <CardContent className="grid grid-cols-5 md:grid-cols-10 gap-4">
-                {trackIds.map(colId => {
-                  const column = data.columns[colId];
-                  if (!column) return null;
-                  return (
-                    <Droppable droppableId={colId} key={colId} isDropDisabled={!isAdmin} >
-                      {(provided, snapshot) => (
-                        <div className={`transition-colors duration-200 rounded-lg ${snapshot.isDraggingOver ? 'bg-accent/30' : ''}`}>
-                          <WorkshopColumn
-                            column={column}
-                            mechanics={column.mechanicIds.map(id => data.mechanics[id])}
-                            teams={data.teams}
-                            provided={provided}
-                            isDropDisabled={!isAdmin}
-                            onCarInfoChange={handleCarInfoChange}
-                          />
-                        </div>
-                      )}
-                    </Droppable>
-                  )
-                })}
+              <CardContent className="space-y-6">
+                 <div>
+                  <h3 className="text-lg font-semibold mb-4 text-center border-b pb-2">ADR</h3>
+                  <div className="grid grid-cols-5 md:grid-cols-10 gap-4">
+                    {adrTrackIds.map(renderTrack)}
+                  </div>
+                </div>
+                <div>
+                   <div className="grid grid-cols-5 md:grid-cols-10 gap-4">
+                    {otherTrackIds.map(renderTrack)}
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </div>
