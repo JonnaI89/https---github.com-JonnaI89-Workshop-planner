@@ -5,13 +5,15 @@ import { getFirestore } from "firebase/firestore";
 // https://firebase.google.com/docs/web/setup#available-libraries
 
 // Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBwT0A8MebCHNF5Afxo7AjSsTN9dnLQRS8",
+  authDomain: "workshop-planner-904a0.firebaseapp.com",
+  projectId: "workshop-planner-904a0",
+  storageBucket: "workshop-planner-904a0.appspot.com",
+  messagingSenderId: "443936658947",
+  appId: "1:443936658947:web:408a16831e8eac9e5ee036",
+  measurementId: "G-J7F8JNRK2G"
 };
 
 // Initialize Firebase
