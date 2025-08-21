@@ -22,7 +22,7 @@ import { MechanicCard } from './mechanic-card';
 
 
 const allTrackIds = [
-    'track-1', 'track-2', 'track-3', 'track-4', 'track-5', 'track-6', 'track-7', 'track-8', 'track-9', 'track-10', 'track-11', 'track-12', 'track-13', 'track-14', 'track-15', 'track-16', 'track-17', 'track-18', 'track-19',
+    'track-1', 'track-2', 'track-3', 'track-4', 'track-5', 'track-6', 'track-7', 'track-8', 'track-9', 'track-11', 'track-12', 'track-13', 'track-14', 'track-15', 'track-16', 'track-17', 'track-18', 'track-19',
     'nybil',
 ];
 
@@ -45,7 +45,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
   const updateFirestore = async (newData: WorkshopState) => {
     try {
       const workshopDocRef = doc(db, "workshop/main");
-      await setDoc(workshopDocRef, newData);
+      await setDoc(workshopDocRef, newData, { merge: true });
     } catch (error) {
       console.error("Error updating Firestore: ", error);
       toast({
@@ -289,7 +289,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
   const renderTrack = (colId: string, customTitle?: string) => {
     if (!data) return null;
     let column = data.columns[colId];
-    if (!column) return null;
+    if (!column) return <div className="bg-card"></div>; // Return an empty cell if column doesn't exist
 
     if (customTitle) {
       column = { ...column, title: customTitle };
@@ -421,19 +421,19 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                 {renderTrack('track-6', '6')}
                 {renderTrack('track-7', '7')}
                 {renderTrack('track-8', '8')}
-                {renderTrack('track-9', '9')}
+                {renderTrack('track-9', 'BUSS\n9')}
                 {renderTrack('nybil', 'NYBIL')}
 
                 {/* Bottom Row */}
-                {renderTrack('track-10', 'ADR\n10')}
-                {renderTrack('track-11', '11')}
+                {renderTrack('track-11', 'ADR\n11')}
                 {renderTrack('track-12', '12')}
                 {renderTrack('track-13', '13')}
                 {renderTrack('track-14', 'VASKEHALL\n14')}
+                {renderTrack('track-15', '15')}
                 {renderTrack('track-16', '16')}
                 {renderTrack('track-17', '17')}
                 {renderTrack('track-18', '18')}
-                {renderTrack('track-19', 'BUSS\n19')}
+                {renderTrack('track-19', '19')}
                 {/* Empty cell to fill the grid */}
                 <div className="bg-card"></div>
             </div>

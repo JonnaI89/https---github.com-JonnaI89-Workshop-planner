@@ -21,7 +21,7 @@ export const initialData: WorkshopState = {
       mechanicIds: ['mech-1', 'mech-2', 'mech-3', 'mech-4', 'mech-5', 'mech-6'],
     },
     ...Object.fromEntries(
-      Array.from({ length: 19 }, (_, i) => i + 1).map(trackNum => [
+      [1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18,19].map(trackNum => [
         `track-${trackNum}`,
         {
           id: `track-${trackNum}`,
