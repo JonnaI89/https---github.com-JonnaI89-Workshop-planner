@@ -21,10 +21,9 @@ import { Draggable } from '@hello-pangea/dnd';
 import { MechanicCard } from './mechanic-card';
 
 
-const adrTrackIds = [
-    ...Array.from({ length: 10 }, (_, i) => `track-${i + 1}`),
-];
+const adrTrackIds = ['track-1', 'track-10'];
 const otherTrackIds = [
+    'track-2', 'track-3', 'track-4', 'track-5', 'track-6', 'track-7', 'track-8', 'track-9',
     'nybil',
     ...Array.from({ length: 5 }, (_, i) => `track-${i + 11}`),
     ...Array.from({ length: 4 }, (_, i) => `track-${i + 16}`),
@@ -417,11 +416,12 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
               <CardContent className="space-y-6">
                  <div>
                   <h3 className="text-lg font-semibold mb-4 text-center border-b pb-2">ADR</h3>
-                  <div className="grid grid-cols-5 md:grid-cols-10 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
                     {adrTrackIds.map(renderTrack)}
                   </div>
                 </div>
                 <div>
+                   <h3 className="text-lg font-semibold mb-4 mt-6 text-center border-b pb-2">Øvrige spor</h3>
                    <div className="grid grid-cols-5 md:grid-cols-10 gap-4">
                     {otherTrackIds.map(renderTrack)}
                   </div>
@@ -434,5 +434,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
     </DragDropContext>
   );
 }
+
+    
 
     
