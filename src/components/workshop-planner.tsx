@@ -238,10 +238,8 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
                     </Droppable>
                 </div>
                 <div className='p-4 border-t space-y-4'>
-                    <Link href="/mechanic-view" passHref legacyBehavior>
-                      <a target="_blank" rel="noopener noreferrer">
-                        <Button className='w-full' variant='default'><Eye size={16} className="mr-2"/>Mekanikervisning</Button>
-                      </a>
+                    <Link href="/mechanic-view" target="_blank" rel="noopener noreferrer">
+                      <Button className='w-full' variant='default'><Eye size={16} className="mr-2"/>Mekanikervisning</Button>
                     </Link>
                     <Card>
                         <CardHeader className='pb-2'>
