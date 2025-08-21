@@ -1,5 +1,5 @@
-import { WorkshopPlanner } from "@/components/workshop-planner";
+import { WorkshopView } from "@/components/workshop-view";
 
 export default function Home() {
-  return <WorkshopPlanner />;
+  return <WorkshopView isAdmin={true} />;
 }
