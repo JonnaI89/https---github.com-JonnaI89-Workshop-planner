@@ -37,12 +37,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 
-
-const allTrackIds = [
-    'track-1', 'track-2', 'track-3', 'track-4', 'track-5', 'track-6', 'track-7', 'track-8', 'track-9',
-    'nybil', 'track-11', 'track-12', 'track-13', 'track-14', 'track-15', 'track-16', 'track-17', 'track-18', 'track-19',
-];
-
 type WorkshopPlannerProps = {
     isAdmin: boolean;
     workshopState: WorkshopState | null;
@@ -388,22 +382,29 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
 
   const availableMechanics = data.columns['available'].mechanicIds.map(id => data.mechanics[id]).filter(Boolean);
   
-  const topRowTracks = ['track-1', 'track-2', 'track-3', 'track-4', 'track-5', 'track-6', 'track-7', 'track-8', 'track-9', 'nybil'];
-  const bottomRowTracks = ['track-11', 'track-12', 'track-13', 'track-14', 'track-15', 'track-16', 'track-17', 'track-18', 'track-19', 'placeholder-1'];
-
+  const topRowTracks = ['nybil', 'track-9', 'track-8', 'track-7', 'track-6', 'track-5', 'track-4', 'track-3', 'track-2', 'track-1'];
+  const bottomRowTracks = ['placeholder-1', 'track-19', 'track-18', 'track-17', 'track-16', 'track-15', 'track-14', 'track-13', 'track-12', 'track-11'];
 
   const trackTitles: Record<string, string> = {
-    'track-1': 'ADR\n1',
+    'track-1': 'ADR/PKK\n1',
     'track-2': 'GRAV\n2',
-    'track-3': 'GRAV\n3',
+    'track-3': 'GRAV/PKK\n3',
+    'track-4': 'SPOR\n4',
+    'track-5': 'SPOR\n5',
+    'track-6': 'SPOR\n6',
+    'track-7': 'SPOR\n7',
+    'track-8': 'SPOR\n8',
     'track-9': 'BUSS\n9',
-    'track-11': 'ADR\n11',
+    'track-11': 'ADR/PKK\n11',
+    'track-12': 'GRAV/LASER\n12',
+    'track-13': 'GRAV/PKK\n13',
     'track-14': 'VASKEHALL\n14',
     'track-15': 'KRAN\n15',
     'track-16': 'KRAN\n16',
     'track-17': 'KRAN\n17',
     'track-18': 'KRAN\n18',
     'track-19': 'KRAN\n19',
+    'nybil': 'NYBIL',
   };
 
 
@@ -542,7 +543,7 @@ export function WorkshopPlanner({ isAdmin, workshopState }: WorkshopPlannerProps
         <main className="flex-1 flex flex-col overflow-auto p-4">
             <div className="grid grid-cols-10 grid-rows-2 gap-px bg-border border border-border flex-grow">
                  {topRowTracks.map(trackId => renderTrack(trackId, trackTitles[trackId]))}
-                 {bottomRowTracks.map(trackId => trackId === 'placeholder-1' ? <div key={trackId} className='bg-background'></div> : renderTrack(trackId, trackTitles[trackId]))}
+                 {bottomRowTracks.map(trackId => trackId.startsWith('placeholder') ? <div key={trackId} className='bg-background'></div> : renderTrack(trackId, trackTitles[trackId]))}
             </div>
         </main>
       </div>
